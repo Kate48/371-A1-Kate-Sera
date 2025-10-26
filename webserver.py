@@ -1,6 +1,7 @@
 import socket
 import os 
 import time
+import threading
 from email.utils import formatdate, parsedate_to_datetime
 
 # testing
@@ -111,7 +112,6 @@ def handle_client(connection):
         content = f.read()
     connection.sendall(build_response(200, content, "text/html"))
 
-
     connection.close()
 
 # def proxy_request(client_conn, method, url, version):
@@ -149,9 +149,13 @@ def run():
 
         while True: # server always running
             client, _ = s.accept() # connection socket (for each time a clinet connects and is closed in handle lclient pwhen they are done)
+            
+            # start a new thread so the handle_client function runs concurrently 
+            t = threading.Thread(target=handle_client, args=(client,), daemon=True) #daemon=True allows thread to exit cleanly on ctrl^C
+            t.start()
 
-            # connection socket bettwen client and server
-            handle_client(client)
+            # connection socket bettwen client and server is now unneeded
+            # handle_client(client)
 
 if __name__ == "__main__":
     run()
